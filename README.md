@@ -16,54 +16,25 @@ The framework evaluates whether trading strategies can generate risk-adjusted re
 
 ---
 
-# System Architecture
+## Walk-forward validation
 
-```
-Historical Market Data
-↓
-Data Processing
-↓
-Technical Indicators
-↓
-Trading Strategy
-↓
-Portfolio Simulation
-↓
-Performance Analysis
-=======
-          ↓
-Data Processing
-          ↓
-Technical Indicators
-          ↓
-Trading Strategy
-          ↓
-Portfolio Simulation
-          ↓
-Trade Analysis
-          ↓
-Risk & Performance Evaluation
-          ↓
-Strategy Optimization
-```
-* Historical equity data processing
-* Algorithmic trading signal generation
-* Portfolio tracking and simulation
-* Return calculations
-* Performance statistics
-* Strategy backtesting framework
-=======
+For each of eight securities, the backtester ranks 24 moving-average pairs by Sharpe ratio over 756 trading days. It tests the selected pair on the next 252 days and advances by 252 days. The saved data support six complete tests per security.
+
+The original code restarted the averages in each test, so a 300-day average could never form. The correction uses earlier prices to initialize the averages. Each test starts in cash and can enter on its first close. Training trades never enter the test portfolio.
+
+| Across 48 equally weighted tests | Original | Corrected |
+|---|---:|---:|
+| Mean annualized Sharpe ratio | 0.33 | 0.49 |
+| Tests with zero return | 17 | 0 |
+
+Buy-and-hold had higher average returns and Sharpe ratios for all eight securities over the same windows. See the per-security CSVs in [results](results/). The strategy uses fixed 100-share orders, $1 commission per order, 0.05% slippage and same-close execution. Different market exposure and optimistic execution timing limit the comparison.
+
+The results below describe separate full-period examples.
+
 # Features
-
 
 ## Data Processing
 
-* Python
-* Pandas
-* NumPy
-* Matplotlib
-* Git/GitHub
-=======
 * Historical equity price data retrieval
 * Data cleaning and preprocessing
 * Return calculations
@@ -77,52 +48,6 @@ Strategy Optimization
 
 
 
-## Future Improvements
-
-* Add Sharpe ratio calculations
-* Add maximum drawdown analysis
-* Implement Monte Carlo simulations
-* Add machine learning-based trading signals
-* Develop portfolio optimization models
-
-
-
-\# Visual Results
-
-
-
-\## Portfolio Performance
-
-
-
-!\[Equity Curve](images/equity\_curve.png)
-
-
-
-\## Benchmark Comparison
-
-
-
-!\[Benchmark](images/benchmark\_comparison.png)
-
-
-
-\## Monte Carlo Simulation
-
-
-
-!\[Monte Carlo](images/monte\_carlo\_simulation.png)
-
-
-
-\## Trading Signals
-
-
-
-!\[Signals](images/strategy\_signals.png)
-
-## 
-=======
 ## Portfolio Simulation
 
 * Position tracking
@@ -285,7 +210,7 @@ Potential extensions include:
 * Portfolio optimization algorithms
 * Additional technical indicators
 * Transaction cost modeling
-* Walk-forward testing
+* Next-session execution tests
 
 ---
 

@@ -52,11 +52,15 @@ def walk_forward_analysis(
 
         # Step 2: Apply best parameters to unseen data
         signals = moving_average_strategy(
-            test_prices,
+            pd.concat([train_prices.tail(long_window - 1), test_prices]),
             short_window=short_window,
             long_window=long_window
         )
 
+
+        # Each test starts in cash. Carry in prices, never training trades.
+        signals = signals.iloc[-test_size:].copy()
+        signals.iloc[0, signals.columns.get_loc("Position")] = signals["Signal"].iloc[0]
 
         # Step 3: Backtest unseen period
         portfolio = backtest(
